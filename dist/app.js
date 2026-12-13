@@ -21,14 +21,19 @@ function updatePause(paused) {
 updatePause(motionPreference.matches);
 pause.addEventListener('click', () => updatePause(!world.paused));
 motionPreference.addEventListener('change', event => updatePause(event.matches));
-const captions = { upload: 'A new file is finding its home.', replicate: 'A little company on another island.', read: 'Your file is on its way back.' };
+const captions = { idle: 'Hello, world. Meet your little sidekick.', charge: 'Small buffalo. Full speed ahead!', code: 'Quiet please. Building something good.', store: 'Every byte has a place to call home.', cool: 'A little victory deserves a celebration.', sleep: 'Even little buffalo need to recharge.', idea: 'Oh! That’s the start of something.' };
+const bubbles = { idle: 'HEY, BUILDER!', charge: 'LET’S GOOO!', code: 'ONE MORE COMMIT.', store: 'I’VE GOT THIS.', cool: 'LOOKING GOOD.', sleep: 'ZZZ…', idea: 'I HAVE AN IDEA!' };
 document.querySelectorAll('[data-action]').forEach(button => button.addEventListener('click', () => {
   world.setMode(button.dataset.action);
   document.querySelectorAll('[data-action]').forEach(tab => {
-    const selected = tab === button;
+    const selected = tab.dataset.action === button.dataset.action;
     tab.classList.toggle('selected', selected); tab.setAttribute('aria-pressed', String(selected));
   });
   document.querySelector('#scene-caption').textContent = captions[button.dataset.action];
+  const mascot = document.querySelector('#hero-mascot');
+  mascot.className = 'mascot-sprite pose-' + button.dataset.action;
+  mascot.setAttribute('aria-label', 'Buffuse buffalo: ' + button.dataset.action);
+  document.querySelector('#mascot-bubble').textContent = bubbles[button.dataset.action];
 }));
 document.querySelector('#copy-command').addEventListener('click', async event => {
   const command = 'git clone https://github.com/buffuse/buffuse-spa.git';

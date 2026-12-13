@@ -1,4 +1,4 @@
-// Original procedural pixel artwork. The supplied Buffuse logo is kept intact.
+// Original procedural pixel artwork. Buffuse mascot poses are prepared from the user-supplied artwork.
 export class BuffuseWorld {
   constructor(canvas, { reducedMotion = false, onHello = () => {} } = {}) {
     this.canvas = canvas;
@@ -6,8 +6,14 @@ export class BuffuseWorld {
     this.width = 1200; this.height = 575;
     canvas.width = this.width; canvas.height = this.height;
     this.ctx.imageSmoothingEnabled = false;
-    this.mode = 'upload'; this.paused = reducedMotion; this.time = 0;
+    this.mode = 'idle'; this.paused = reducedMotion; this.time = 0;
     this.last = 0; this.visible = true; this.bursts = []; this.onHello = onHello;
+    this.atlas = null;
+    if (typeof Image !== 'undefined') {
+      const image = new Image();
+      image.onload = () => { this.atlas = image; this.draw(); };
+      image.src = '/assets/buffuse-mascot-atlas.png';
+    }
     this.palette = { grass: '#a3c96e', grassLight: '#b7d982', grassDark: '#8bb45b', soil: '#a89068', dirt: '#bba47a', rock: '#829e8c', stone: '#ced3b2', water: '#a4d6ce' };
     this.tiles = [];
     for (let x = -6; x <= 6; x++) for (let y = -5; y <= 5; y++) {
@@ -76,16 +82,23 @@ export class BuffuseWorld {
   server(x,y){this.shadow(x,y,29,10);this.cube(x-.45,y-.4,.9,.8,53,'#d9e3ce','#bacbb0','#9cb69d');const p=this.project(x,y+.4,0);this.rect(p.x-20,p.y-40,25,11,'#627e6c');this.rect(p.x-20,p.y-23,25,11,'#627e6c');this.rect(p.x-16,p.y-37,4,4,'#b9e889');this.rect(p.x-16,p.y-20,4,4,'#83dce2');this.rect(p.x-8,p.y-36,10,2,'#91aa96');this.rect(p.x-8,p.y-19,10,2,'#91aa96');}
   sign(x,y,text){const p=this.project(x,y);this.rect(p.x-2,p.y-25,4,28,'#a18c65');this.rect(p.x-32,p.y-42,64,22,'#d9d8b0');this.rect(p.x-32,p.y-23,64,4,'#a99f79');this.ctx.font='8px monospace';this.ctx.textAlign='center';this.ctx.fillStyle='#627752';this.ctx.fillText(text,p.x,p.y-28);}
   label(x,y,text,dark=false){const c=this.ctx;c.font='bold 9px monospace';c.textAlign='center';const w=c.measureText(text).width+18;this.rect(x-w/2,y-13,w,22,dark?'#385b49':'#f2f6e5');this.rect(x-w/2+3,y+9,w-6,2,dark?'#294b3c':'#bdcfb2');c.fillStyle=dark?'#e4f0cd':'#5f7b5b';c.fillText(text,Math.round(x),Math.round(y+1));}
-  folder(x,y,phase=0,{carrying=false,wave=false,scale=1}={}){
-    const p=this.project(x,y);const t=this.time*7+phase,bob=this.paused?0:Math.sin(t)*2;this.shadow(x,y,17*scale,6*scale);
-    const c=this.ctx;c.save();c.translate(Math.round(p.x),Math.round(p.y-9+bob));c.scale(scale,scale);
-    const r=(x,y,w,h,color)=>this.rect(x,y,w,h,color);
-    const leftFoot=Math.sin(t)>0?2:-2,rightFoot=-leftFoot;
-    r(-11,5,5,7+leftFoot,'#285564');r(6,5,5,7+rightFoot,'#285564');r(-14,11+leftFoot,8,4,'#315660');r(6,11+rightFoot,8,4,'#315660');
-    r(-23,-13,4,14,'#2ba5cf');r(20,wave?-23:-13,4,wave?15:14,'#2ba5cf');if(wave)r(22,-26,6,6,'#54cbed');
-    r(-19,-29,16,7,'#259bc9');r(-19,-23,38,28,'#218cb7');r(-17,-21,38,27,'#39b9e4');r(-17,-19,35,22,'#58d2f3');r(-17,-19,35,4,'#78def5');r(18,-18,4,22,'#249bc5');r(-13,-12,32,14,'#4fc9ef');
-    r(-9,-12,4,6,'#214f64');r(7,-12,4,6,'#214f64');r(-8,-12,1,2,'#efffff');r(8,-12,1,2,'#efffff');r(-2,-3,6,2,'#28748b');r(-12,-5,4,2,'#89e2ef');r(12,-5,4,2,'#89e2ef');
-    if(carrying){r(12,-3,13,13,'#b18c4e');r(12,-4,13,4,'#ead49a');r(17,-4,3,13,'#f6e7ba');r(9,1,6,4,'#37afd5');}
+  mascot(x,y,pose='idle',size=112,phase=0){
+    const p=this.project(x,y),c=this.ctx,t=this.time;
+    this.shadow(x,y,size*.24,size*.06);
+    if(!this.atlas)return;
+    const frames={idle:0,charge:1,code:2,store:3,cool:4,sleep:5,idea:6,greet:7};
+    const frame=frames[pose]??0,sw=this.atlas.width/4,sh=this.atlas.height/2;
+    let bob=0,rotation=0,sx=1,sy=1;
+    if(pose==='charge'){bob=Math.abs(Math.sin(t*15+phase))*7;rotation=Math.sin(t*15)*.055;}
+    else if(pose==='sleep'){sx=1+Math.sin(t*2)*.018;sy=1+Math.sin(t*2)*.035;}
+    else if(pose==='code'){bob=Math.round(Math.sin(t*10+phase))*1.5;}
+    else if(pose==='cool'){rotation=Math.sin(t*4+phase)*.07;bob=Math.abs(Math.sin(t*4))*3;}
+    else bob=Math.sin(t*3+phase)*3;
+    c.save();c.translate(Math.round(p.x),Math.round(p.y-bob));c.rotate(rotation);c.scale(sx,sy);c.imageSmoothingEnabled=false;
+    c.drawImage(this.atlas,(frame%4)*sw,Math.floor(frame/4)*sh,sw,sh,-size/2,-size*.87,size,size);
+    if(pose==='code'){for(let i=0;i<3;i++){const a=(t*2+i*.33)%1;this.rect(size*.15+i*4,-size*.46-a*16,2,2,'#a770d6');}}
+    if(pose==='idea'){const pulse=.45+Math.sin(t*5)*.3;c.globalAlpha=pulse;this.rect(size*.29,-size*.76,5,5,'#fff2a1');}
+    if(pose==='charge'){for(let i=0;i<3;i++){this.rect(-size*.5-((t*42+i*9)%30),-8+i*4,5,2,'#d7c58c');}}
     c.restore();
   }
   trailPacket(x,y,z=0,size=5){const p=this.project(x,y,z);this.rect(p.x-size,p.y-size,size*2,size*2,'#4fb7d2');this.rect(p.x-size,p.y-size,size*2,3,'#8cdeeb');this.rect(p.x+size-3,p.y-size,3,size*2,'#2595b9');}
@@ -108,20 +121,23 @@ export class BuffuseWorld {
     this.rect(falls.x-20,falls.y+67,38,4,'#d1e9d4');
     // Trees and props are sorted by depth along with the couriers.
     const props=[{x:-3,y:-1,draw:()=>this.tree(-3,-1)},{x:-1.5,y:-3,draw:()=>this.tree(-1.5,-3,.85)},{x:4,y:0,draw:()=>this.tree(4,0,.8)},{x:1,y:4,draw:()=>this.tree(1,4,.65)},{x:-5,y:0,draw:()=>this.shrub(-5,0)},{x:4,y:-2,draw:()=>this.shrub(4,-2)},{x:-2,y:3,draw:()=>this.flowers(-2,3)},{x:3,y:1,draw:()=>this.flowers(3,1)},{x:-4,y:-1,draw:()=>this.flowers(-4,-1)},{x:2,y:-2,draw:()=>this.portal(2,-2)},{x:-8,y:1,draw:()=>this.server(-8,1)},{x:-3,y:1,draw:()=>this.sign(-3,1,'YOUR FILES')}];
-    const routes={upload:[[-5,2],[-1,2],[2,2],[2,-1]],replicate:[[2,-1],[2,2],[-4,2],[-8,1]],read:[[2,-1],[2,2],[-1,2],[-5,2]]};
-    const route=routes[this.mode];
-    for(let i=0;i<3;i++){const progress=(t*.075+i*.34)%1;const p=this.pathAt(route,progress);props.push({...p,draw:()=>this.folder(p.x,p.y,i*2,{carrying:this.mode!=='replicate'||i%2===0,wave:false,scale:i===1?.86:1})});}
-    props.push({x:-1,y:0,draw:()=>this.folder(-1,0,2,{wave:true,scale:.82})});
+    const route=[[-5,2],[-1,2],[2,2],[2,-1]];
+    const moving=this.mode==='idle'||this.mode==='charge';
+    const progress=(t*(this.mode==='charge'?.18:.055))%1;
+    const main=moving?this.pathAt(route,progress):{x:-.5,y:1.6};
+    props.push({...main,draw:()=>this.mascot(main.x,main.y,this.mode,132)});
+    props.push({x:-4,y:.4,draw:()=>this.mascot(-4,.4,'code',98,2)});
+    props.push({x:3.3,y:.3,draw:()=>this.mascot(3.3,.3,'store',100,4)});
+    props.push({x:0,y:3.5,draw:()=>this.mascot(0,3.5,'sleep',88,1)});
     props.sort((a,b)=>a.x+a.y-b.x-b.y);props.forEach(p=>p.draw());
-    // Blue data cubes travel above the path as an illustrative action cue.
-    for(let i=0;i<4;i++){const q=(t*.14+i*.25)%1,p=this.pathAt(route,q);this.trailPacket(p.x,p.y,22+Math.sin(q*Math.PI)*24,3);}
-    const marker=this.project(-8,1,82);this.label(marker.x,marker.y,this.mode==='replicate'?'COPY OUTPOST':'THE OUTPOST');
+    if(this.mode==='store'||this.mode==='charge')for(let i=0;i<4;i++){const q=(t*.14+i*.25)%1,p=this.pathAt(route,q);this.trailPacket(p.x,p.y,22+Math.sin(q*Math.PI)*24,3);}
+    const marker=this.project(-8,1,82);this.label(marker.x,marker.y,this.mode==='store'?'DATA OUTPOST':'THE OUTPOST');
     // Ambient butterflies.
     for(let i=0;i<3;i++){const p=this.project(-4+i*3,3-i,32+Math.sin(t*2+i)*6);const dx=Math.sin(t+i)*12;this.rect(p.x+dx,p.y,3,3,'#f3df9e');this.rect(p.x+dx+4,p.y+(Math.sin(t*10)>0?-2:2),4,3,'#f3df9e');}
     this.bursts=this.bursts.filter(b=>t-b.born<3||this.paused);
     this.bursts.forEach(b=>{const age=Math.min(t-b.born,2.9);for(let i=0;i<8;i++){const angle=i/8*Math.PI*2,dist=12+age*35;this.rect(b.x+Math.cos(angle)*dist,b.y+Math.sin(angle)*dist-age*8,4,4,i%2?'#f7f5bd':'#65cce0');}c.save();c.translate(b.x,b.y-age*10);this.rect(-31,-38,62,24,'#fbfcef');this.rect(-4,-14,8,5,'#fbfcef');c.fillStyle='#5e8055';c.font='bold 10px monospace';c.textAlign='center';c.fillText(['HELLO!','NICE FILES.','LET’S BUILD!'][b.variant],0,-22);c.restore();});
   }
   frame(now){const dt=this.last?Math.min((now-this.last)/1000,.05):0;this.last=now;if(!this.paused&&this.visible&&!document.hidden){this.time+=dt;this.draw();}else if(this.time===0)this.draw();requestAnimationFrame(this.frame);}
-  setMode(mode){if(!['upload','replicate','read'].includes(mode))return;this.mode=mode;this.time=0;this.bursts=[];this.draw();}
+  setMode(mode){if(!['idle','charge','code','store','cool','sleep','idea'].includes(mode))return;this.mode=mode;this.time=0;this.bursts=[];this.draw();}
   setPaused(paused){this.paused=paused;this.draw();}
 }
