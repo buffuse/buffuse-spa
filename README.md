@@ -1,37 +1,49 @@
-# Buffuse SPA
+# Buffuse marketing SPA
 
-A responsive Buffuse marketing website featuring the pixel buffalo mascot artwork supplied in `Downloads/buffuse logo` and an interactive voxel landscape.
+A complete block-style, mascot-led commercial marketing site. Built around pub/sub, streaming and batching, with queues and workflows explicitly marked coming soon. Includes Home, Scale, Agents, Docs, Plans and Access routes.
 
-## Run locally
+## Deliverable
 
-Requires Node.js 18 or newer. No packages need to be installed.
+`dist/index.html` contains all CSS and JavaScript inline. It requires the relative `dist/assets/` directory, but no framework, package installation or build step to serve the deliverable. It can also be opened locally as a file. Google Fonts are optional; local fallbacks remain usable offline.
 
-```sh
-npm run dev
-```
+For editing, source files live in `src/`. Run `npm run build` to assemble them into the final HTML. Run `npm run dev` for a loopback-only preview at http://127.0.0.1:4173. Requires Node.js 18+; there are no runtime dependencies.
 
-Open http://127.0.0.1:4173. Set `PORT` to use another port.
+## Experiences
 
-```sh
-npm run build
-```
+- Nine-slot hotbar navigation; day/night switch; optional synthesized click sound, off by default; pause control and reduced motion.
+- Five communication diagrams with per-pattern pseudocode and accurate roadmap labels.
+- Pixel buffalo action atlas prepared from `~/Downloads/buffuse logo/`, including code, database, charge, sleep and idea poses.
+- Typewriter demos, sequential block stacking, click-to-jump mascot interactions, particles, up to five scroll achievements, and Konami-code charging.
+- Interactive scale slider with node/ghost-replica map and a throughput illustration that is explicitly not a benchmark.
+- Agent-role diagram and Python/TypeScript/curl placeholders without invented API paths.
+- Commercial plan placeholders and an accessible FAQ.
+- Validated access request form, plus an honest preview mode.
 
-The site is static in `dist/`. The build script checks the required deployment files.
+## Before launch
 
-## Mascot actions
+1. Configure `CONFIG.accessEndpoint` in `src/app.js` with the real registration service. The endpoint must accept JSON containing email, company, building, and message. Only an HTTP success response displays successful registration. With no endpoint configured, the form prepares an in-memory draft that the visitor can explicitly download; it sends no request and never claims the visitor joined a waitlist.
+2. Confirm v0.1 product availability, protocol compatibility, SQL syntax, exactly-once Iceberg semantics, replicated-cluster behavior, deterministic simulation testing, and the verify command against product documentation.
+3. Confirm whether queues and durable workflows remain coming soon.
+4. Provide supported operating systems, installation instructions and actual API contracts. Agent snippets remain illustrative placeholders until then.
+5. Replace trial terms, team prices, support scope, quotas and enterprise terms.
+6. Supply benchmark throughput, p99 latency, test topology, regions and a benchmark report. Global/hyperscaler scale remains a design goal.
+7. Confirm managed cloud, multi-region support, replay tooling, MCP and agent tracing roadmap status.
+8. Confirm the public domain and update absolute Open Graph metadata.
+9. Add the appropriate company, privacy and contact details for the registration flow.
 
-Seven selectable states update the hero mascot and canvas world together: idle/greeting, charging, coding, database/storage, sunglasses/celebration, sleeping, and an idea/lightbulb moment. Each has a different motion treatment. Visitors can click the world for a greeting and pause all animations.
+## Asset map
 
-`dist/assets/brand-originals/` preserves the six original source images unchanged. `buffuse-pixel-logo.png` and `buffuse-mascot-atlas.png` are transparent derivatives prepared with ImageGen to remove the source images’ baked checkerboard backgrounds. The atlas has four columns and two rows; its final cell is an additional greeting pose. No unrelated gradient or lightning logos are used.
+Originals are preserved unchanged in `dist/assets/brand-originals/`:
 
-## Files
+| Original supplied filename | Relative asset |
+| --- | --- |
+| Buffuse Pixel-Art Logo-1.png | assets/brand-originals/pixel-logo.png |
+| Cute Pixel Buffalo Mascot.png | assets/buff-cute.png |
+| Charging Pixel Buffalo Mascot.png | assets/buff-charging.png |
+| Pixel Buffalo Coding Mascot.png | assets/buff-coding.png |
+| Pixel Buffalo and Database Stack.png | assets/buff-database.png |
+| Buffuse Pixel Mascot Sticker Sheet.png | assets/stickers.png |
 
-- `dist/index.html`: semantic page content
-- `dist/style.css`: responsive layout and mascot motion
-- `dist/world.js`: procedural Canvas landscape and mascot rendering
-- `dist/app.js`: action controls, reduced motion, clipboard and feedback
-- `scripts/serve.mjs`: dependency-free local preview server
+`assets/logo.png` and `assets/buffuse-mascot-atlas.png` are previously prepared transparent derivatives; the originals contain baked checkerboards. The atlas has four columns and two rows. No unrelated gradient, lightning or folder logo is used.
 
-Animation respects `prefers-reduced-motion`, pauses when offscreen or the document is hidden, and has an explicit pause control. Google Fonts are optional; local font fallbacks are provided.
-
-The scenes are illustrative and do not call a storage backend or upload visitor files. Product copy avoids unverified API, compatibility, durability, pricing, or performance claims.
+The site contains original code-generated terrain and interface shapes, no game textures or third-party game artwork. Footer attribution clarifies the lack of affiliation. No public repository or open-source positioning appears in the marketing UI.

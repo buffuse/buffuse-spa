@@ -12,7 +12,7 @@ export class BuffuseWorld {
     if (typeof Image !== 'undefined') {
       const image = new Image();
       image.onload = () => { this.atlas = image; this.draw(); };
-      image.src = '/assets/buffuse-mascot-atlas.png';
+      image.src = 'assets/buffuse-mascot-atlas.png';
     }
     this.palette = { grass: '#a3c96e', grassLight: '#b7d982', grassDark: '#8bb45b', soil: '#a89068', dirt: '#bba47a', rock: '#829e8c', stone: '#ced3b2', water: '#a4d6ce' };
     this.tiles = [];
@@ -104,13 +104,13 @@ export class BuffuseWorld {
   trailPacket(x,y,z=0,size=5){const p=this.project(x,y,z);this.rect(p.x-size,p.y-size,size*2,size*2,'#4fb7d2');this.rect(p.x-size,p.y-size,size*2,3,'#8cdeeb');this.rect(p.x+size-3,p.y-size,3,size*2,'#2595b9');}
   pathAt(path,t){const n=path.length-1,progress=t*n,k=Math.min(n-1,Math.floor(progress)),f=progress-k;return {x:path[k][0]+(path[k+1][0]-path[k][0])*f,y:path[k][1]+(path[k+1][1]-path[k][1])*f};}
   draw(){
-    const c=this.ctx,t=this.time;c.fillStyle='#dfecdc';c.fillRect(0,0,this.width,this.height);
+    const c=this.ctx,t=this.time;c.fillStyle=this.night?'#292d3e':'#dfecdc';c.fillRect(0,0,this.width,this.height);
     // Pixel sky, water and floating ground are deliberately drawn without bitmap assets.
     this.cloud(140+(t*3)%1400,116,.8);this.cloud(910-(t*2)%1300,78,1.2);this.cloud(1080+(t*2)%400,220,.6);
     for(let i=0;i<16;i++){const x=90+this.hash(i,1)*1030,y=350+this.hash(i,2)*150;this.rect(x+Math.sin(t*.4+i)*7,y,16+this.hash(i,3)*35,2,'#c8dfcc');}
     // A soft, stepped reflection gives the island depth.
-    this.poly([{x:325,y:371},{x:665,y:225},{x:1000,y:391},{x:663,y:535}],'#c4dcc5');
-    this.poly([{x:370,y:391},{x:665,y:267},{x:952,y:409},{x:663,y:531}],'#bbd5bf');
+    this.poly([{x:325,y:371},{x:665,y:225},{x:1000,y:391},{x:663,y:535}],this.night?'#343e42':'#c4dcc5');
+    this.poly([{x:370,y:391},{x:665,y:267},{x:952,y:409},{x:663,y:531}],this.night?'#3c4d48':'#bbd5bf');
     this.tiles.forEach(tile=>this.tile(tile));
     // A tiny timber bridge to the outpost.
     for(let i=0;i<5;i++) this.cube(-6.9+i*.27,1,.25,.75,5,'#d6be89','#ad996e','#9e8a61',2);
