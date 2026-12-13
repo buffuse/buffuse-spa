@@ -12,6 +12,7 @@ For editing, source files live in `src/`. Run `npm run build` to assemble them i
 
 - Slim sticky top navigation and a full-screen mobile menu with focus handling, Escape support and background inertness. Permanent warm dark mode, with no day/night toggle or sound. Footer motion control and reduced-motion support.
 - A left-aligned product hero, animated protocol/event topology, and compact audience links lead to a dedicated Patterns route with five communication diagrams, per-pattern pseudocode and accurate roadmap labels. No chat composer or serif display typography is used.
+- Buff’s Blockworks: an original voxel setting with a falling-block data assembly animation. Buff carries pieces, complete rows ship as illustrative Iceberg chunks, and visitors can move, rotate, drop, or reset. Automatic placement respects the motion pause control and reduced motion. The mobile canvas rearranges the world rather than cropping out Buff.
 - Pixel buffalo action atlas prepared from `~/Downloads/buffuse logo/`, including code, database, charge, sleep and idea poses.
 - Typewriter demos, sequential block stacking, click-to-jump mascot interactions, particles, up to five scroll achievements, and Konami-code charging.
 - Interactive scale slider with node/ghost-replica map and a throughput illustration that is explicitly not a benchmark.

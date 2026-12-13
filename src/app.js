@@ -11,6 +11,13 @@ const world = new BuffuseWorld($('#world-canvas'), {
   onHello: () => toast('Buff says: More chunks!')
 });
 world.night = true;
+const blockworks = new BuffBlockworks($('#blockworks-canvas'),{
+  reducedMotion:reducedMotion.matches,
+  onUpdate:info=>{$('#blocks-placed').textContent=String(info.placed);$('#chunks-shipped').textContent=String(info.shipped);$('#blockworks-status').textContent=info.status;}
+});
+$('#block-drop').addEventListener('click',()=>blockworks.drop());
+$('#block-rotate').addEventListener('click',()=>blockworks.rotate());
+$('#block-reset').addEventListener('click',()=>blockworks.reset());
 function toast(message, title='A LITTLE MESSAGE FROM BUFF') {
   const element=$('#toast'); element.replaceChildren();
   const strong=document.createElement('strong'); strong.textContent=title;
@@ -26,7 +33,7 @@ function charge(){
   const overlay=$('#charge-overlay');overlay.classList.remove('charging');void overlay.offsetWidth;overlay.classList.add('charging');setTimeout(()=>overlay.classList.remove('charging'),1800);
 }
 function setPaused(value){
-  paused=value;world.setPaused(value);document.body.classList.toggle('motion-paused',value);
+  paused=value;world.setPaused(value);blockworks.setPaused(value);document.body.classList.toggle('motion-paused',value);
   const button=$('#motion-toggle');button.setAttribute('aria-pressed',String(value));button.setAttribute('aria-label',value?'Play animations':'Pause animations');button.textContent=value?'Play motion':'Pause motion';
 }
 setPaused(paused);
