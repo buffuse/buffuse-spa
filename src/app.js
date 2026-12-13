@@ -1,7 +1,7 @@
 // Product configuration. Leave empty until a real registration service exists.
 const CONFIG = { accessEndpoint: '' };
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-let paused = reducedMotion.matches, soundEnabled = false, audioContext;
+let paused = reducedMotion.matches;
 let toastTimer, currentPattern = 'pubsub', tick = 0, currentPage = '';
 let requestDraft = null;
 const $ = selector => document.querySelector(selector);
@@ -10,6 +10,7 @@ const world = new BuffuseWorld($('#world-canvas'), {
   reducedMotion: reducedMotion.matches,
   onHello: () => toast('Buff says: More chunks!')
 });
+world.night = true;
 function toast(message, title='A LITTLE MESSAGE FROM BUFF') {
   const element=$('#toast'); element.replaceChildren();
   const strong=document.createElement('strong'); strong.textContent=title;
@@ -20,33 +21,24 @@ function particles(x,y){
   if(paused||reducedMotion.matches)return;
   for(let i=0;i<8;i++){const p=document.createElement('i');p.className='pixel-particle';p.style.left=x+'px';p.style.top=y+'px';p.style.setProperty('--dx',(Math.cos(i*Math.PI/4)*(30+Math.random()*30))+'px');p.style.setProperty('--dy',(Math.sin(i*Math.PI/4)*40-15)+'px');p.style.background=['#f26b5b','#fcdb05','#75ad4f','#4aedd9'][i%4];$('#particle-layer').append(p);setTimeout(()=>p.remove(),750);}
 }
-function clickSound(){
-  if(!soundEnabled)return;
-  try{audioContext??=new(window.AudioContext||window.webkitAudioContext)();audioContext.resume();const o=audioContext.createOscillator(),g=audioContext.createGain();o.type='square';o.frequency.setValueAtTime(420,audioContext.currentTime);o.frequency.exponentialRampToValueAtTime(260,audioContext.currentTime+.05);g.gain.setValueAtTime(.025,audioContext.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.07);o.connect(g);g.connect(audioContext.destination);o.start();o.stop(audioContext.currentTime+.08);}catch{soundEnabled=false;$('#sound-toggle').setAttribute('aria-pressed','false');$('#sound-toggle').lastChild.textContent='Sound off';}
-}
 function charge(){
   if(paused||reducedMotion.matches){toast('Buff is ready to build.');return;}
   const overlay=$('#charge-overlay');overlay.classList.remove('charging');void overlay.offsetWidth;overlay.classList.add('charging');setTimeout(()=>overlay.classList.remove('charging'),1800);
 }
 function setPaused(value){
   paused=value;world.setPaused(value);document.body.classList.toggle('motion-paused',value);
-  const button=$('#motion-toggle');button.setAttribute('aria-pressed',String(value));button.setAttribute('aria-label',value?'Play animations':'Pause animations');button.innerHTML='<span aria-hidden="true">'+(value?'▷':'Ⅱ')+'</span>'+(value?'Play':'Pause');
+  const button=$('#motion-toggle');button.setAttribute('aria-pressed',String(value));button.setAttribute('aria-label',value?'Play animations':'Pause animations');button.textContent=value?'Play motion':'Pause motion';
 }
 setPaused(paused);
 $('#motion-toggle').addEventListener('click',()=>setPaused(!paused));
 reducedMotion.addEventListener('change',event=>setPaused(event.matches));
-$('#theme-toggle').addEventListener('click',()=>{
-  const night=document.body.classList.toggle('night');world.night=night;world.draw();
-  const button=$('#theme-toggle');button.setAttribute('aria-pressed',String(night));button.setAttribute('aria-label',night?'Switch to day':'Switch to night');button.innerHTML='<span aria-hidden="true">'+(night?'☀':'☾')+'</span>'+(night?'Day':'Night');
-});
-$('#sound-toggle').addEventListener('click',()=>{soundEnabled=!soundEnabled;const b=$('#sound-toggle');b.setAttribute('aria-pressed',String(soundEnabled));b.setAttribute('aria-label',soundEnabled?'Disable click sound':'Enable click sound');b.innerHTML='<span aria-hidden="true">♪</span>'+(soundEnabled?'Sound on':'Sound off');});
 document.addEventListener('click',event=>{
-  const control=event.target.closest('button,a.button');if(!control)return;clickSound();const r=control.getBoundingClientRect();particles(event.detail?event.clientX:r.x+r.width/2,event.detail?event.clientY:r.y+r.height/2);
+  const control=event.target.closest('[data-buff],.charge-trigger');if(!control)return;const r=control.getBoundingClientRect();particles(event.detail?event.clientX:r.x+r.width/2,event.detail?event.clientY:r.y+r.height/2);
 });
 const lines=['Ingesting!','More chunks!','Let’s build something.','One little block at a time.','Replicating…','Got a new idea?'];
 $$('[data-buff]').forEach(button=>button.addEventListener('click',()=>{
   button.classList.remove('jump');void button.offsetWidth;if(!paused)button.classList.add('jump');
-  const existing=button.querySelector('.speech');const speech=existing||document.createElement('span');speech.className='speech pixel-label';speech.textContent=lines[Math.floor(Math.random()*lines.length)];if(!existing)button.append(speech);setTimeout(()=>{if(!existing)speech.remove();else speech.textContent='LET’S BUILD SOMETHING.';},2500);
+  const existing=button.querySelector('.speech');const speech=existing||document.createElement('span');speech.className='speech pixel-label';speech.textContent=lines[Math.floor(Math.random()*lines.length)];if(!existing)button.append(speech);setTimeout(()=>{if(!existing)speech.remove();else speech.textContent='Let’s build something.';},2500);
 }));
 $$('.charge-trigger').forEach(button=>button.addEventListener('click',charge));
 const konami=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let konamiIndex=0;
@@ -55,8 +47,28 @@ document.addEventListener('keydown',event=>{
   const key=event.key.length===1?event.key.toLowerCase():event.key;
   if(key===konami[konamiIndex]){konamiIndex++;if(konamiIndex===konami.length){charge();toast('Buff unlocked maximum buffalo.','SECRET ACHIEVEMENT');konamiIndex=0;}}else konamiIndex=key===konami[0]?1:0;
 });
+// A compact top bar becomes an accessible full-screen navigation on mobile.
+const menuToggle=$('#menu-toggle');
+function setMenu(open){
+  document.body.classList.toggle('menu-open',open);
+  menuToggle.setAttribute('aria-expanded',String(open));
+  menuToggle.setAttribute('aria-label',open?'Close navigation':'Open navigation');
+  $('#content').inert=open;$('.night-footer').inert=open;
+}
+menuToggle.addEventListener('click',()=>setMenu(menuToggle.getAttribute('aria-expanded')!=='true'));
+window.addEventListener('resize',()=>{if(innerWidth>760)setMenu(false);});
+document.addEventListener('keydown',event=>{
+  if(menuToggle.getAttribute('aria-expanded')!=='true')return;
+  if(event.key==='Escape'){setMenu(false);menuToggle.focus();}
+  if(event.key==='Tab'){
+    const items=[menuToggle,...$$('#site-nav a')],i=items.indexOf(document.activeElement);
+    if(event.shiftKey&&(i===0||i===-1)){event.preventDefault();items.at(-1).focus();}
+    else if(!event.shiftKey&&i===items.length-1){event.preventDefault();menuToggle.focus();}
+  }
+});
+$$('#site-nav a').forEach(link=>link.addEventListener('click',()=>setMenu(false)));
 // Accessible hash routing; fragment anchors such as #content remain usable.
-const pageTitles={home:'Every way your systems talk. One block.',scale:'From one chunk to the whole world.',agents:'Every way agents talk.',docs:'Your first building block.',pricing:'Choose your mode.',access:'Request Early Access'};
+const pageTitles={patterns:'Different ways to talk. One shared world.',home:'Every way your systems talk. One block.',scale:'From one chunk to the whole world.',agents:'Every way agents talk.',docs:'Your first building block.',pricing:'Choose your mode.',access:'Request Early Access'};
 function route(focus=false){
   if(location.hash&&!location.hash.startsWith('#/'))return;
   const requested=(location.hash.slice(2).split('?')[0]||'home');const name=pageTitles[requested]?requested:'home';
@@ -65,7 +77,7 @@ function route(focus=false){
   $$('[data-route]').forEach(link=>{const active=link.dataset.route===name;link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
   document.title='Buffuse — '+pageTitles[name];
   if(focus&&changed){window.scrollTo({top:0,behavior:'instant'});const heading=$('[data-page="'+name+'"] h1');heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}
-  updateProgress();
+  setMenu(false);
 }
 window.addEventListener('hashchange',()=>route(true));route();
 $$('[data-scroll]').forEach(link=>link.addEventListener('click',event=>{
@@ -74,15 +86,13 @@ $$('[data-scroll]').forEach(link=>link.addEventListener('click',event=>{
   const target=document.getElementById(link.dataset.scroll);target?.scrollIntoView({behavior:paused?'instant':'smooth',block:'start'});
 }));
 window.addEventListener('popstate',()=>route(true));
-function updateProgress(){const range=document.documentElement.scrollHeight-innerHeight;const value=range>0?Math.max(0,Math.min(100,scrollY/range*100)):0;$('#xp-progress').style.width=value+'%';$('.xp-track').setAttribute('aria-valuenow',String(Math.round(value)));}
-window.addEventListener('scroll',updateProgress,{passive:true});window.addEventListener('resize',updateProgress);window.addEventListener('load',updateProgress);
 // Pattern demonstrations use pseudocode, not invented API endpoints.
 const patterns={
- queue:{kicker:'THE HOPPER · COMING SOON',title:'One task. One worker at a time.',description:'A competing-consumer queue is planned: a worker claims a task, acknowledges success, or makes it available for retry. This does not promise exactly-once side effects.',code:'# ILLUSTRATIVE · ROADMAP\nclaim(task) → process(task)\nack(task) or retry(task)',pose:'charge'},
- pubsub:{kicker:'THE BELL',title:'One event. Everyone in the loop.',description:'Publish an event. Independent subscribers receive it for their own applications and reactions.',code:'# ILLUSTRATIVE · PSEUDOCODE\npublish(topic, event)\nsubscribers.receive(event)',pose:'idle'},
- stream:{kicker:'THE WATER CURRENT',title:'Query data while it moves.',description:'A continuous flow of events passes through a transformation. Keep the events your application needs.',code:'-- ILLUSTRATIVE · CONFIRM SYNTAX\nSELECT * FROM events\nWHERE useful = true;',pose:'code'},
- batch:{kicker:'THE CHEST',title:'A little patience. A useful batch.',description:'Gather events and land a batch in Iceberg. Exactly-once refers to the Iceberg write path, not every possible application side effect.',code:'# ILLUSTRATIVE · PSEUDOCODE\ncollect(events) → batch\ncommit_to_iceberg(batch)',pose:'store'},
- workflow:{kicker:'THE CIRCUIT · COMING SOON',title:'A plan that can pick up again.',description:'Durable multi-step orchestration is a roadmap goal: sequence steps, wait for a result, and retry after failures.',code:'# ILLUSTRATIVE · ROADMAP\ningest → transform → wait\nretry → store → complete',pose:'idea'}
+ queue:{kicker:'QUEUES · COMING SOON',title:'One task. One worker at a time.',description:'A competing-consumer queue is planned: a worker claims a task, acknowledges success, or makes it available for retry. This does not promise exactly-once side effects.',code:'# ILLUSTRATIVE · ROADMAP\nclaim(task) → process(task)\nack(task) or retry(task)',pose:'charge'},
+ pubsub:{kicker:'PUB/SUB',title:'One event. Everyone in the loop.',description:'Publish an event. Independent subscribers receive it for their own applications and reactions.',code:'# ILLUSTRATIVE · PSEUDOCODE\npublish(topic, event)\nsubscribers.receive(event)',pose:'idle'},
+ stream:{kicker:'STREAMING',title:'Query data while it moves.',description:'A continuous flow of events passes through a transformation. Keep the events your application needs.',code:'-- ILLUSTRATIVE · CONFIRM SYNTAX\nSELECT * FROM events\nWHERE useful = true;',pose:'code'},
+ batch:{kicker:'BATCHING',title:'A little patience. A useful batch.',description:'Gather events and land a batch in Iceberg. Exactly-once refers to the Iceberg write path, not every possible application side effect.',code:'# ILLUSTRATIVE · PSEUDOCODE\ncollect(events) → batch\ncommit_to_iceberg(batch)',pose:'store'},
+ workflow:{kicker:'WORKFLOWS · COMING SOON',title:'A plan that can pick up again.',description:'Durable multi-step orchestration is a roadmap goal: sequence steps, wait for a result, and retry after failures.',code:'# ILLUSTRATIVE · ROADMAP\ningest → transform → wait\nretry → store → complete',pose:'idea'}
 };
 const node=(label,content='▣',extra='')=>'<div class="flow-box '+extra+'"><div class="flow-node">'+content+'</div><span class="pixel-label">'+label+'</span></div>';
 const buffNode=()=>'<div class="flow-box"><div class="flow-node buff-node"><span class="mascot pose-'+patterns[currentPattern].pose+'" aria-hidden="true"></span></div><span class="pixel-label">BUFFUSE</span></div>';
@@ -110,24 +120,30 @@ function stepPattern(){
 $$('[data-pattern]').forEach(button=>button.addEventListener('click',()=>renderPattern(button.dataset.pattern)));
 function keyboardTabs(container,selector,activate){container.addEventListener('keydown',event=>{const buttons=[...container.querySelectorAll(selector)],i=buttons.indexOf(event.target);if(i<0)return;let next;if(event.key==='ArrowRight')next=(i+1)%buttons.length;else if(event.key==='ArrowLeft')next=(i-1+buttons.length)%buttons.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=buttons.length-1;else return;event.preventDefault();activate(buttons[next]);});}
 keyboardTabs($('.pattern-tabs'),'[data-pattern]',button=>renderPattern(button.dataset.pattern,true));renderPattern('pubsub');
-setInterval(()=>{if(!paused&&!document.hidden&&currentPage==='home')stepPattern();},850);
+$$('[data-open-pattern]').forEach(link=>link.addEventListener('click',event=>{
+  event.preventDefault();
+  if(location.hash!=='#/patterns'){history.pushState(null,'','#/patterns');route(true);}
+  renderPattern(link.dataset.openPattern);
+  const heading=$('#patterns-title');heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});
+}));
+setInterval(()=>{if(!paused&&!document.hidden&&currentPage==='patterns')stepPattern();},850);
 let moodIndex=0;const moods=['idle','charge','code','store','cool','sleep','idea'];$('[data-cycle-mood]').addEventListener('click',()=>{const mood=moods[++moodIndex%moods.length];world.setMode(mood);toast('Buff’s mood: '+mood);});
 // Short typewriter scenes. Reduced-motion mode shows their complete text.
 const typingScenes=[
- {element:$('#hero-terminal'),text:'$ buffuse dev\n> Listening on :9092 (Kafka · MQTT 5 · HTTP)\n> Pipeline loaded. Exactly-once to Iceberg. Ready.',position:0,hold:0},
+ {element:$('#hero-terminal'),text:'buffuse dev', alternatives:['buffuse dev','publish once. connect your systems.','events for agents. a history to follow.'], alternativeIndex:0,position:0,hold:0},
  {element:$('#coding-demo'),text:'$ buffuse dev\n# illustrative pipeline config\nsource → transform → iceberg\n> Pipeline loaded.',position:0,hold:0},
  {element:$('#sql-demo'),text:'-- ILLUSTRATIVE · CONFIRM SYNTAX\nSELECT * FROM events\nWHERE useful = true;\n> example result: 3 items',position:0,hold:0}
 ];
 function finishTyping(){typingScenes.forEach(scene=>{scene.element.textContent=scene.text;scene.position=scene.text.length;});}
 if(reducedMotion.matches)finishTyping();
-setInterval(()=>{if(paused||document.hidden||currentPage!=='home')return;typingScenes.forEach(scene=>{if(scene.position<scene.text.length){scene.position+=2;scene.element.textContent=scene.text.slice(0,scene.position);}else if(++scene.hold>45){scene.position=0;scene.hold=0;}});},90);
+setInterval(()=>{if(paused||document.hidden||currentPage!=='home')return;typingScenes.forEach(scene=>{if(scene.position<scene.text.length){scene.position+=2;scene.element.textContent=scene.text.slice(0,scene.position);}else if(++scene.hold>45){scene.position=0;scene.hold=0;if(scene.alternatives){scene.alternativeIndex=(scene.alternativeIndex+1)%scene.alternatives.length;scene.text=scene.alternatives[scene.alternativeIndex];}}});},90);
 reducedMotion.addEventListener('change',event=>{if(event.matches)finishTyping();});
 // Building blocks stack as their scene enters view; no scale claims are implied.
 const blockNames=['Kafka','MQTT','HTTP','SQL','Iceberg','Replica'];$('#stack-blocks').innerHTML=blockNames.map(name=>'<span class="stack-block">'+name+'</span>').join('');
 let stackStarted=false;
 const stackObserver=new IntersectionObserver(entries=>{if(!entries.some(entry=>entry.isIntersecting)||stackStarted)return;stackStarted=true;const blocks=$$('.stack-block');if(paused){blocks.forEach(b=>b.classList.add('placed'));$('#stack-count').textContent='6';return;}blocks.forEach((block,i)=>setTimeout(()=>{block.classList.add('placed');$('#stack-count').textContent=String(i+1);},i*350));},{threshold:.2});stackObserver.observe($('.stack-scene'));
 // Up to five scroll achievements, stored only for this visit.
-const achievementNames=['Found the hotbar','Explored the world','Crafted a pipeline','Met the whole herd','Ready to build'];const unlocked=new Set();
+const achievementNames=['Found your first pattern','Explored the world','Crafted a pipeline','Met the whole herd','Ready to build'];const unlocked=new Set();
 $('#achievement-items').innerHTML=achievementNames.map((name,i)=>'<span title="'+name+' — locked" aria-label="'+name+' — locked" data-achievement="'+i+'">?</span>').join('');
 const achievementTargets=[$('#patterns'),$('.world-peek'),$('.recipe'),$('.achievement-gallery'),$('.cta-band')];
 const achievementObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;const index=achievementTargets.indexOf(entry.target);if(index<0||unlocked.has(index))continue;unlocked.add(index);const item=$('[data-achievement="'+index+'"]');item.textContent=['▣','✦','⚒','♥','✓'][index];item.classList.add('unlocked');item.title=achievementNames[index]+' — unlocked';item.setAttribute('aria-label',item.title);toast(achievementNames[index],'ACHIEVEMENT UNLOCKED');achievementObserver.unobserve(entry.target);}},{threshold:.3});achievementTargets.forEach(target=>achievementObserver.observe(target));

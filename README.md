@@ -1,6 +1,6 @@
 # Buffuse marketing SPA
 
-A complete block-style, mascot-led commercial marketing site. Built around pub/sub, streaming and batching, with queues and workflows explicitly marked coming soon. Includes Home, Scale, Agents, Docs, Plans and Access routes.
+A calm charcoal, mascot-led commercial marketing site with Source Serif 4 headlines, Inter body text, and small pixel-art accents. Built around pub/sub, streaming and batching, with queues and workflows explicitly marked coming soon. Includes Home, Patterns, Scale, Agents, Docs, Pricing and Access routes.
 
 ## Deliverable
 
@@ -10,8 +10,8 @@ For editing, source files live in `src/`. Run `npm run build` to assemble them i
 
 ## Experiences
 
-- Nine-slot hotbar navigation; day/night switch; optional synthesized click sound, off by default; pause control and reduced motion.
-- Five communication diagrams with per-pattern pseudocode and accurate roadmap labels.
+- Slim sticky top navigation and a full-screen mobile menu with focus handling, Escape support and background inertness. Permanent warm dark mode, with no day/night toggle or sound. Footer motion control and reduced-motion support.
+- A centered command-style hero and three artifact cards lead to a dedicated Patterns route with five communication diagrams, per-pattern pseudocode and accurate roadmap labels.
 - Pixel buffalo action atlas prepared from `~/Downloads/buffuse logo/`, including code, database, charge, sleep and idea poses.
 - Typewriter demos, sequential block stacking, click-to-jump mascot interactions, particles, up to five scroll achievements, and Konami-code charging.
 - Interactive scale slider with node/ghost-replica map and a throughput illustration that is explicitly not a benchmark.
@@ -44,6 +44,6 @@ Originals are preserved unchanged in `dist/assets/brand-originals/`:
 | Pixel Buffalo and Database Stack.png | assets/buff-database.png |
 | Buffuse Pixel Mascot Sticker Sheet.png | assets/stickers.png |
 
-`assets/logo.png` and `assets/buffuse-mascot-atlas.png` are previously prepared transparent derivatives; the originals contain baked checkerboards. The atlas has four columns and two rows. No unrelated gradient, lightning or folder logo is used.
+`assets/logo-dark.png` and `assets/logo-light.png` are copied byte-for-byte from `~/Downloads/buffuse logo/web/`. The dark wordmark is used directly without a light box. `assets/buffuse-mascot-atlas.png` is a previously prepared transparent derivative of the mascot artwork; the original mascot images contain baked checkerboards. The atlas has four columns and two rows. No unrelated gradient, lightning or folder logo is used.
 
 The site contains original code-generated terrain and interface shapes, no game textures or third-party game artwork. Footer attribution clarifies the lack of affiliation. No public repository or open-source positioning appears in the marketing UI.

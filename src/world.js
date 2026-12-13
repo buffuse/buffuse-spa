@@ -14,7 +14,7 @@ export class BuffuseWorld {
       image.onload = () => { this.atlas = image; this.draw(); };
       image.src = 'assets/buffuse-mascot-atlas.png';
     }
-    this.palette = { grass: '#a3c96e', grassLight: '#b7d982', grassDark: '#8bb45b', soil: '#a89068', dirt: '#bba47a', rock: '#829e8c', stone: '#ced3b2', water: '#a4d6ce' };
+    this.palette = { grass: '#73854f', grassLight: '#87965f', grassDark: '#657744', soil: '#7f6a4e', dirt: '#95805b', rock: '#829e8c', stone: '#ced3b2', water: '#a4d6ce' };
     this.tiles = [];
     for (let x = -6; x <= 6; x++) for (let y = -5; y <= 5; y++) {
       const inside = (x*x/40 + y*y/27 < 1) && !(x > 3 && y > 2) && !(x < -3 && y < -2);
@@ -62,7 +62,7 @@ export class BuffuseWorld {
     const path=(y===2&&x>=-5&&x<=2)||(x===2&&y>=-2&&y<=2);
     if(path){const a2=this.project(x-.38,y-.36,1),b2=this.project(x+.38,y-.36,1),c2=this.project(x+.38,y+.36,1),d2=this.project(x-.38,y+.36,1);this.poly([a2,b2,c2,d2],this.hash(x,y)>.5?'#dfd9ad':'#d0ce9f');this.line(p.x-8,p.y,p.x+2,p.y+4,'#b7bb8e',1);}
   }
-  cloud(x,y,s=1){const c=this.ctx;c.save();c.translate(Math.round(x),Math.round(y));c.scale(s,s);this.rect(0,8,56,14,'#f3f8ea');this.rect(10,0,28,30,'#f3f8ea');this.rect(36,5,26,21,'#f3f8ea');this.rect(-10,16,76,8,'#f3f8ea');this.rect(0,24,56,4,'#d0e3d3');c.restore();}
+  cloud(x,y,s=1){const c=this.ctx;c.save();c.translate(Math.round(x),Math.round(y));c.scale(s,s);this.rect(0,8,56,14,(this.night?'#68685b':'#f3f8ea'));this.rect(10,0,28,30,(this.night?'#68685b':'#f3f8ea'));this.rect(36,5,26,21,(this.night?'#68685b':'#f3f8ea'));this.rect(-10,16,76,8,(this.night?'#68685b':'#f3f8ea'));this.rect(0,24,56,4,(this.night?'#494c40':'#d0e3d3'));c.restore();}
   tree(x,y,scale=1){this.shadow(x,y,30*scale,11*scale);this.cube(x-.09,y-.09,.18,.18,43*scale,'#ae9063','#a18458','#816d4c');this.cube(x-.6,y-.6,1.2,1.2,28*scale,'#89b864','#689750','#507f48',35*scale);this.cube(x-.45,y-.45,.9,.9,25*scale,'#a8cd79','#7aa957','#64944e',59*scale);this.cube(x-.25,y-.25,.5,.5,14*scale,'#bad78b','#8fba65','#7da556',83*scale);const p=this.project(x-.4,y-.6,75*scale);this.rect(p.x,p.y,5,5,'#c1df92');}
   shrub(x,y){this.cube(x-.24,y-.24,.48,.48,12,'#8eb667','#6c9a50','#5d8949');this.cube(x-.1,y-.1,.4,.4,8,'#acd07d','#7da85b','#6c984f',8);}
   flowers(x,y){const p=this.project(x,y);for(let n=0;n<3;n++){const dx=n*9-9,dy=(n%2)*4;this.rect(p.x+dx,p.y-8+dy,2,9,'#709a4e');this.rect(p.x+dx-2,p.y-10+dy,6,3,n===1?'#eee9ad':'#f5f2d4');this.rect(p.x+dx,p.y-12+dy,2,7,n===1?'#eee9ad':'#f5f2d4');this.rect(p.x+dx,p.y-10+dy,2,2,'#d7ad58');}}
@@ -104,13 +104,13 @@ export class BuffuseWorld {
   trailPacket(x,y,z=0,size=5){const p=this.project(x,y,z);this.rect(p.x-size,p.y-size,size*2,size*2,'#4fb7d2');this.rect(p.x-size,p.y-size,size*2,3,'#8cdeeb');this.rect(p.x+size-3,p.y-size,3,size*2,'#2595b9');}
   pathAt(path,t){const n=path.length-1,progress=t*n,k=Math.min(n-1,Math.floor(progress)),f=progress-k;return {x:path[k][0]+(path[k+1][0]-path[k][0])*f,y:path[k][1]+(path[k+1][1]-path[k][1])*f};}
   draw(){
-    const c=this.ctx,t=this.time;c.fillStyle=this.night?'#292d3e':'#dfecdc';c.fillRect(0,0,this.width,this.height);
+    const c=this.ctx,t=this.time;c.fillStyle=this.night?'#22231f':'#dfecdc';c.fillRect(0,0,this.width,this.height);
     // Pixel sky, water and floating ground are deliberately drawn without bitmap assets.
     this.cloud(140+(t*3)%1400,116,.8);this.cloud(910-(t*2)%1300,78,1.2);this.cloud(1080+(t*2)%400,220,.6);
-    for(let i=0;i<16;i++){const x=90+this.hash(i,1)*1030,y=350+this.hash(i,2)*150;this.rect(x+Math.sin(t*.4+i)*7,y,16+this.hash(i,3)*35,2,'#c8dfcc');}
+    for(let i=0;i<16;i++){const x=90+this.hash(i,1)*1030,y=350+this.hash(i,2)*150;this.rect(x+Math.sin(t*.4+i)*7,y,16+this.hash(i,3)*35,2,(this.night?'#353b2e':'#c8dfcc'));}
     // A soft, stepped reflection gives the island depth.
-    this.poly([{x:325,y:371},{x:665,y:225},{x:1000,y:391},{x:663,y:535}],this.night?'#343e42':'#c4dcc5');
-    this.poly([{x:370,y:391},{x:665,y:267},{x:952,y:409},{x:663,y:531}],this.night?'#3c4d48':'#bbd5bf');
+    this.poly([{x:325,y:371},{x:665,y:225},{x:1000,y:391},{x:663,y:535}],this.night?'#2b3027':'#c4dcc5');
+    this.poly([{x:370,y:391},{x:665,y:267},{x:952,y:409},{x:663,y:531}],this.night?'#303b2b':'#bbd5bf');
     this.tiles.forEach(tile=>this.tile(tile));
     // A tiny timber bridge to the outpost.
     for(let i=0;i<5;i++) this.cube(-6.9+i*.27,1,.25,.75,5,'#d6be89','#ad996e','#9e8a61',2);
