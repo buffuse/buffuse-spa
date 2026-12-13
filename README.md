@@ -1,6 +1,6 @@
 # Buffuse marketing SPA
 
-A mascot-led commercial marketing site with a deep forest-green palette, lime highlights, and standard Inter typography for both headings and body text. A left-aligned hero and animated event topology create a distinct infrastructure identity. Built around pub/sub, streaming and batching, with queues and workflows explicitly marked coming soon. Includes Home, Patterns, Scale, Agents, Docs, Pricing and Access routes.
+A mascot-led commercial marketing site with a deep forest-green palette, lime highlights, and standard Inter typography for both headings and body text. A left-aligned hero and animated event topology create a distinct infrastructure identity. Built around pub/sub, streaming and batching, with queues and workflows labeled as roadmap items. Includes Home, Patterns, Scale, Agents, Docs, Pricing and Access routes.
 
 ## Deliverable
 
@@ -24,7 +24,7 @@ For editing, source files live in `src/`. Run `npm run build` to assemble them i
 
 1. Configure `CONFIG.accessEndpoint` in `src/app.js` with the real registration service. The endpoint must accept JSON containing email, company, building, and message. Only an HTTP success response displays successful registration. With no endpoint configured, the form prepares an in-memory draft that the visitor can explicitly download; it sends no request and never claims the visitor joined a waitlist.
 2. Confirm v0.1 product availability, protocol compatibility, SQL syntax, exactly-once Iceberg semantics, replicated-cluster behavior, deterministic simulation testing, and the verify command against product documentation.
-3. Confirm whether queues and durable workflows remain coming soon.
+3. Confirm the roadmap status of queues and durable workflows.
 4. Provide supported operating systems, installation instructions and actual API contracts. Agent snippets remain illustrative placeholders until then.
 5. Replace trial terms, team prices, support scope, quotas and enterprise terms.
 6. Supply benchmark throughput, p99 latency, test topology, regions and a benchmark report. Global/hyperscaler scale remains a design goal.

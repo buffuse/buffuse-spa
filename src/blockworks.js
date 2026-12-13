@@ -5,7 +5,7 @@ export class BuffBlockworks {
     canvas.width=1100;canvas.height=500;this.ctx.imageSmoothingEnabled=false;
     this.cols=10;this.rows=9;this.cell=34;this.gx=388;this.gy=70;
     this.time=0;this.last=0;this.visible=true;this.paused=reducedMotion;this.reducedMotion=reducedMotion;this.onUpdate=onUpdate;this.atlas=null;
-    this.kinds=[{name:'Pub/Sub',color:'#e69571'},{name:'Streaming',color:'#77b7ac'},{name:'Batching',color:'#b3ca75'},{name:'Queues · coming soon',color:'#b29ac9'},{name:'Workflows · coming soon',color:'#d0b779'}];
+    this.kinds=[{name:'Pub/Sub',color:'#e69571'},{name:'Streaming',color:'#77b7ac'},{name:'Batching',color:'#b3ca75'},{name:'Queues · roadmap',color:'#b29ac9'},{name:'Workflows · roadmap',color:'#d0b779'}];
     this.shapes=[[[0,0],[1,0],[2,0],[3,0]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0],[1,1]],[[0,0],[0,1],[1,1],[2,1]],[[0,0],[1,0],[1,1],[2,1]]];
     this.observer=new IntersectionObserver(([entry])=>{this.visible=entry.isIntersecting;},{rootMargin:'100px'});this.observer.observe(canvas);
     if(typeof Image!=='undefined'){const image=new Image();image.onload=()=>{this.atlas=image;this.draw();};image.src='assets/buffuse-mascot-atlas.png';}
