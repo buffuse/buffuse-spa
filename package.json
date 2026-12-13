@@ -1,0 +1,15 @@
+{
+  "name": "buffuse-spa",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Buffuse pixel world marketing website",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "start": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "type": "module"
+}
