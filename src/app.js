@@ -68,7 +68,7 @@ document.addEventListener('keydown',event=>{
 });
 $$('#site-nav a').forEach(link=>link.addEventListener('click',()=>setMenu(false)));
 // Accessible hash routing; fragment anchors such as #content remain usable.
-const pageTitles={patterns:'Different ways to talk. One shared world.',home:'Every way your systems talk. One block.',scale:'From one chunk to the whole world.',agents:'Every way agents talk.',docs:'Your first building block.',pricing:'Choose your mode.',access:'Request Early Access'};
+const pageTitles={patterns:'Different ways to talk. One shared world.',home:'One backbone for systems and agents.',scale:'From one chunk to the whole world.',agents:'Every way agents talk.',docs:'Your first building block.',pricing:'Choose your mode.',access:'Request Early Access'};
 function route(focus=false){
   if(location.hash&&!location.hash.startsWith('#/'))return;
   const requested=(location.hash.slice(2).split('?')[0]||'home');const name=pageTitles[requested]?requested:'home';
@@ -130,7 +130,7 @@ setInterval(()=>{if(!paused&&!document.hidden&&currentPage==='patterns')stepPatt
 let moodIndex=0;const moods=['idle','charge','code','store','cool','sleep','idea'];$('[data-cycle-mood]').addEventListener('click',()=>{const mood=moods[++moodIndex%moods.length];world.setMode(mood);toast('Buff’s mood: '+mood);});
 // Short typewriter scenes. Reduced-motion mode shows their complete text.
 const typingScenes=[
- {element:$('#hero-terminal'),text:'buffuse dev', alternatives:['buffuse dev','publish once. connect your systems.','events for agents. a history to follow.'], alternativeIndex:0,position:0,hold:0},
+ {element:$('#hero-terminal'),text:'buffuse dev',position:0,hold:0},
  {element:$('#coding-demo'),text:'$ buffuse dev\n# illustrative pipeline config\nsource → transform → iceberg\n> Pipeline loaded.',position:0,hold:0},
  {element:$('#sql-demo'),text:'-- ILLUSTRATIVE · CONFIRM SYNTAX\nSELECT * FROM events\nWHERE useful = true;\n> example result: 3 items',position:0,hold:0}
 ];

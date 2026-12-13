@@ -1,6 +1,6 @@
 # Buffuse marketing SPA
 
-A calm charcoal, mascot-led commercial marketing site with Source Serif 4 headlines, Inter body text, and small pixel-art accents. Built around pub/sub, streaming and batching, with queues and workflows explicitly marked coming soon. Includes Home, Patterns, Scale, Agents, Docs, Pricing and Access routes.
+A mascot-led commercial marketing site with a deep forest-green palette, lime highlights, and standard Inter typography for both headings and body text. A left-aligned hero and animated event topology create a distinct infrastructure identity. Built around pub/sub, streaming and batching, with queues and workflows explicitly marked coming soon. Includes Home, Patterns, Scale, Agents, Docs, Pricing and Access routes.
 
 ## Deliverable
 
@@ -11,7 +11,7 @@ For editing, source files live in `src/`. Run `npm run build` to assemble them i
 ## Experiences
 
 - Slim sticky top navigation and a full-screen mobile menu with focus handling, Escape support and background inertness. Permanent warm dark mode, with no day/night toggle or sound. Footer motion control and reduced-motion support.
-- A centered command-style hero and three artifact cards lead to a dedicated Patterns route with five communication diagrams, per-pattern pseudocode and accurate roadmap labels.
+- A left-aligned product hero, animated protocol/event topology, and compact audience links lead to a dedicated Patterns route with five communication diagrams, per-pattern pseudocode and accurate roadmap labels. No chat composer or serif display typography is used.
 - Pixel buffalo action atlas prepared from `~/Downloads/buffuse logo/`, including code, database, charge, sleep and idea poses.
 - Typewriter demos, sequential block stacking, click-to-jump mascot interactions, particles, up to five scroll achievements, and Konami-code charging.
 - Interactive scale slider with node/ghost-replica map and a throughput illustration that is explicitly not a benchmark.
